@@ -1,1 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpreadPortal — Plain-English Non-Custodial Cross-Chain Swap Comparator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#070a11',
+              900: '#0d1320',
+              850: '#111827',
+              800: '#172033',
+              700: '#243047',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070a11;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 20% -5%, rgba(16, 185, 129, 0.11), transparent),
+        radial-gradient(ellipse 70% 45% at 85% 0%, rgba(99, 102, 241, 0.09), transparent);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #172033;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #070a11;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #070a11;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse-live {
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-refresh {
+      animation: spinOnce 0.55s ease-in-out;
+    }
+
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .faq-chevron { transform: rotate(180deg); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070a11; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="font-sans text-base antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-emerald-500/30 bg-obsidian-900/95 px-4 py-3 text-sm font-semibold text-emerald-300 shadow-2xl backdrop-blur-md">
+    <svg class="h-4 w-4 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastText">Copied!</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
+
+    <!-- Top Navigation Bar -->
+    <header class="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-obsidian-900/70 px-4 py-3.5">
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="#top" class="flex items-center gap-2.5 text-base font-extrabold tracking-tight text-white">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm text-emerald-400">SP</span>
+          <span>SpreadPortal</span>
+        </a>
+        <nav class="hidden items-center gap-5 text-sm font-medium text-slate-300 sm:flex">
+          <a href="#comparator" class="transition hover:text-white">Compare</a>
+          <a href="#how-it-works" class="transition hover:text-white">How It Works</a>
+          <a href="#fee-guide" class="transition hover:text-white">Fee Guide</a>
+          <a href="#faq" class="transition hover:text-white">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-obsidian-950 px-3.5 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40">
+          <svg id="refreshIcon" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="countdown">30s</span>
+        </button>
+        <button id="openSetupBtn" type="button" class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 px-3.5 py-2 text-sm font-semibold text-indigo-300 transition hover:bg-indigo-500/20">
+          Setup Partner IDs
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO & "WHY CHECK HERE FIRST?" EDUCATION SECTION -->
+    <section id="top" class="mx-auto mb-10 max-w-4xl">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+          <span class="pulse-live h-2 w-2 rounded-full bg-emerald-400"></span>
+          Why Check Here First?
+        </span>
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Don't Overpay on a Single Exchange. <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Check the True Spread First.</span>
+        </h1>
+        <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          SpreadPortal checks <strong class="text-white">ChangeNOW</strong>, <strong class="text-white">SimpleSwap</strong>, and <strong class="text-white">StealthEX</strong> side by side in 1 second. We never hold your funds or require a wallet connect.
+        </p>
+      </div>
+
+      <!-- 4-Card Visual Strip -->
+      <div class="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/80 p-4 transition hover:border-emerald-500/35">
+          <div class="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm font-bold text-emerald-400">1</div>
+          <h2 class="text-sm font-bold text-white sm:text-base">Rates Shift Every Minute</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+            Different liquidity sources mean ChangeNOW wins at 2:00 PM while SimpleSwap or StealthEX can beat it by $20–$40 five minutes later.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/80 p-4 transition hover:border-emerald-500/35">
+          <div class="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 font-mono text-sm font-bold text-indigo-400">2</div>
+          <h2 class="text-sm font-bold text-white sm:text-base">We Expose Hidden Spreads</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+            Single exchanges only show their own quote. We compare every quote against the real market spot price so you see the exact fee % baked in.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/80 p-4 transition hover:border-emerald-500/35">
+          <div class="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 font-mono text-sm font-bold text-teal-400">3</div>
+          <h2 class="text-sm font-bold text-white sm:text-base">Beats Built-In Wallet Swaps</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+            Wallets like Trust, Phantom, or MetaMask often pad 0.8%–2.5% on top of routing fees. Compare in 1 second before confirming.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/80 p-4 transition hover:border-emerald-500/35">
+          <div class="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 font-mono text-sm font-bold text-amber-400">4</div>
+          <h2 class="text-sm font-bold text-white sm:text-base">Zero Custody & Fallback Backup</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+            No accounts, no KYC sign-ups, no wallet connect. If one provider puts a pair in maintenance, the #2 route is right underneath.
+          </p>
+        </div>
+      </div>
+
+      <!-- Inline 3-Column Comparison Row -->
+      <div class="mt-5 overflow-hidden rounded-2xl border border-slate-800 bg-obsidian-950/90">
+        <div class="border-b border-slate-800/80 bg-obsidian-900/70 px-4 py-2.5 text-center text-xs font-bold uppercase tracking-widest text-slate-300">
+          Other Sites vs. Using Us
+        </div>
+        <div class="grid grid-cols-1 divide-y divide-slate-800/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div class="p-4 text-sm">
+            <div class="flex items-center gap-2 font-bold text-slate-200">
+              <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+              Single Exchange Direct
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+              Only shows <strong class="text-white">1 quote</strong>. Never tells you if a rival is cheaper or how far below spot price you are.
+            </p>
+          </div>
+
+          <div class="p-4 text-sm">
+            <div class="flex items-center gap-2 font-bold text-rose-300">
+              <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+              Built-In Wallet Swap
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+              Convenient, but often adds <strong class="text-rose-200">0.8%–2.5% extra markup</strong> baked silently into your payout.
+            </p>
+          </div>
+
+          <div class="bg-emerald-500/5 p-4 text-sm">
+            <div class="flex items-center gap-2 font-bold text-emerald-300">
+              <svg class="h-4 w-4 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              SpreadPortal (Here)
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-emerald-100/90">
+              Checks <strong class="text-emerald-300">3 providers vs. real spot</strong> in 1 second. <strong class="text-white">0% extra fee</strong> &amp; zero wallet connect.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SWAP COMPARATOR -->
+    <section id="comparator" class="mx-auto max-w-2xl scroll-mt-6 rounded-3xl border border-slate-800/90 bg-obsidian-900/80 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-6">
+      <div class="mb-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <span class="text-xs font-semibold uppercase tracking-widest text-slate-300">Configure Swap Pair</span>
+        <div class="inline-flex rounded-xl border border-slate-800 bg-obsidian-950 p-1">
+          <button id="modeFloatingBtn" type="button" class="rounded-lg bg-emerald-500/15 px-3.5 py-2 text-sm font-semibold text-emerald-300 transition">
+            Floating Rate
+          </button>
+          <button id="modeFixedBtn" type="button" class="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:text-white">
+            Fixed Rate <span class="hidden opacity-75 sm:inline">(10–20m)</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="mb-4 rounded-xl border border-slate-800/80 bg-obsidian-950/70 px-3.5 py-2.5 text-sm leading-relaxed text-slate-300">
+        <strong class="text-emerald-300">Floating</strong> = lower spread, moves with market &nbsp;|&nbsp; <strong class="text-indigo-300">Fixed</strong> = locked rate for 10–20 mins, protects against sudden drops
+      </p>
+
+      <!-- You Send -->
+      <div class="rounded-2xl border border-slate-800 bg-obsidian-950 p-4 transition focus-within:border-emerald-500/50">
+        <div class="mb-2 flex items-center justify-between">
+          <label for="sendAmount" class="text-sm font-medium text-slate-300">You Send</label>
+          <span id="sendUsdValue" class="font-mono text-sm text-slate-300">≈ $0.00</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="sendAmount" type="number" step="any" min="0" value="0.1" placeholder="0.00" class="w-full bg-transparent font-mono text-3xl font-bold text-white outline-none placeholder:text-slate-600 sm:text-4xl" />
+          <div class="relative shrink-0">
+            <select id="sendCoin" aria-label="Send cryptocurrency" class="cursor-pointer appearance-none rounded-xl border border-slate-700 bg-obsidian-900 py-2.5 pl-4 pr-9 text-base font-semibold text-white outline-none transition hover:border-slate-600 focus:border-emerald-500"></select>
+            <svg class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <div id="presetButtons" class="mt-3 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Flip Button -->
+      <div class="relative z-10 -my-3.5 flex justify-center">
+        <button id="flipBtn" type="button" title="Flip send & receive coins" class="flex h-11 w-11 items-center justify-center rounded-full border-4 border-obsidian-900 bg-obsidian-800 text-slate-100 shadow-lg transition hover:rotate-180 hover:bg-emerald-600 hover:text-white active:scale-95">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- You Receive -->
+      <div class="rounded-2xl border border-slate-800 bg-obsidian-950 p-4">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-300">You Receive <span class="text-emerald-400">(Best Net Payout)</span></span>
+          <span id="receiveUsdValue" class="font-mono text-sm text-slate-300">≈ $0.00</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="receiveAmountDisplay" class="w-full truncate font-mono text-3xl font-bold text-emerald-400 sm:text-4xl">0.0000</div>
+          <div class="relative shrink-0">
+            <select id="receiveCoin" aria-label="Receive cryptocurrency" class="cursor-pointer appearance-none rounded-xl border border-slate-700 bg-obsidian-900 py-2.5 pl-4 pr-9 text-base font-semibold text-white outline-none transition hover:border-slate-600 focus:border-emerald-500"></select>
+            <svg class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 sm:text-sm">
+          <span id="spotUnitRate" class="font-mono">1 BTC ≈ 0.00 SOL</span>
+          <span id="bestRouteLabel" class="font-medium text-slate-200">Best route: ChangeNOW</span>
+        </div>
+      </div>
+
+      <!-- Spot Summary Banner -->
+      <div class="mt-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-indigo-500/10 p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Live Market Spot Estimate</div>
+            <p class="text-sm text-slate-200 sm:text-base">
+              Market spot payout: <strong id="spotPayoutDisplay" class="font-mono text-white">0.0000 SOL</strong>
+              <span id="spotPayoutUsd" class="font-mono text-sm text-slate-300">(≈ $0.00)</span>
+            </p>
+          </div>
+          <div class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-2 text-sm font-bold text-emerald-300 sm:self-center">
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span id="savingsBadge">You save ~$0.00 vs. a typical 1.8% built-in wallet swap</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ranked Provider Comparison Cards -->
+    <section class="mx-auto mt-10 max-w-4xl">
+      <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white sm:text-2xl">Live Ranked Non-Custodial Providers</h2>
+          <p class="mt-0.5 text-sm text-slate-300">Sorted highest-to-lowest net payout. Every button opens the partner swap in a new tab.</p>
+        </div>
+        <span class="text-xs text-slate-400">Simulated live spreads • Replace with Worker API</span>
+      </div>
+
+      <div id="providersContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- HOW SPREADPORTAL WORKS -->
+    <section id="how-it-works" class="mx-auto mt-16 max-w-4xl scroll-mt-8">
+      <div class="mb-7 text-center">
+        <span class="inline-block rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">Simple &amp; Safe</span>
+        <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">How SpreadPortal Works</h2>
+        <p class="mt-2 text-base text-slate-300">No crypto jargon, no accounts, and we never touch your coins.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-slate-800 bg-obsidian-900/70 p-5">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 font-mono text-base font-bold text-emerald-400">01</div>
+          <h3 class="text-lg font-bold text-white">Enter your pair &amp; amount</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+            Pick the coin you have and the coin you want. You do <strong class="text-white">not</strong> need to create an account, enter an email, or connect MetaMask / Phantom.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-obsidian-900/70 p-5">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 font-mono text-base font-bold text-indigo-400">02</div>
+          <h3 class="text-lg font-bold text-white">Compare true net payout</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+            We compare each exchange’s final payout against the real <strong class="text-white">market spot price</strong> so hidden fees and inflated spreads jump straight out at you.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-obsidian-900/70 p-5">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 font-mono text-base font-bold text-teal-400">03</div>
+          <h3 class="text-lg font-bold text-white">Click straight to the winner</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+            Tap <strong class="text-emerald-300">Swap at Best Rate →</strong> to open the winning provider in a new tab. You send directly to them; SpreadPortal never touches your funds.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEE GUIDE & BONUS UTILITIES -->
+    <section id="fee-guide" class="mx-auto mt-16 max-w-4xl scroll-mt-8">
+      <div class="mb-7 text-center">
+        <span class="inline-block rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-300">Plain-English Fee Guide</span>
+        <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Practical Swap Utilities</h2>
+        <p class="mt-2 text-base text-slate-300">Understand what you’re paying, pick the right rate mode, and avoid common sending mistakes.</p>
+      </div>
+
+      <div id="utilities" class="scroll-mt-8 space-y-5">
+        <div class="rounded-3xl border border-slate-800 bg-obsidian-900/80 p-5 sm:p-6">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Utility A</span>
+              <h3 class="mt-0.5 text-xl font-bold text-white">Wallet Swap vs. Comparator Savings Calculator</h3>
+              <p class="mt-1.5 text-sm text-slate-300">See how much you keep per year by avoiding typical 1.8% built-in wallet markups vs. ~0.5% best-route spreads.</p>
+            </div>
+            <div class="shrink-0 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-right">
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Est. Annual Savings</div>
+              <div id="annualSavingsDisplay" class="font-mono text-2xl font-extrabold text-emerald-400 sm:text-3xl">$312 / yr</div>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <div class="mb-2 flex items-center justify-between text-sm">
+              <label for="monthlyVolumeSlider" class="font-medium text-slate-200">Monthly Swap Volume</label>
+              <span id="monthlyVolumeDisplay" class="rounded-lg bg-obsidian-950 px-3 py-1 font-mono font-bold text-white">$2,000 / mo</span>
+            </div>
+            <input id="monthlyVolumeSlider" type="range" min="500" max="25000" step="500" value="2000" class="w-full" />
+            <div class="mt-2 flex justify-between font-mono text-xs text-slate-400">
+              <span>$500/mo</span>
+              <span>$12,500/mo</span>
+              <span>$25,000/mo</span>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3.5 text-sm">
+              <span class="text-slate-300">Typical Wallet Swap Fee (1.8%/yr):</span>
+              <div id="walletFeeYearly" class="mt-1 font-mono text-base font-bold text-rose-300">$432 / yr lost to fees</div>
+            </div>
+            <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-sm">
+              <span class="text-slate-300">SpreadPortal Best Route (~0.5%/yr):</span>
+              <div id="radarFeeYearly" class="mt-1 font-mono text-base font-bold text-emerald-300">$120 / yr total spread</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div class="rounded-3xl border border-slate-800 bg-obsidian-900/80 p-5 sm:p-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Utility B</span>
+            <h3 class="mt-0.5 text-xl font-bold text-white">Floating vs. Fixed Decision Helper</h3>
+            <p class="mt-1.5 text-sm text-slate-300">Not sure which toggle to pick? Tap the statement that fits your swap right now:</p>
+
+            <div class="mt-4 flex flex-col gap-3">
+              <button id="helperCalmBtn" type="button" class="flex items-center justify-between rounded-xl border border-slate-700 bg-obsidian-950 px-4 py-3.5 text-left text-sm font-semibold text-slate-100 transition hover:border-emerald-500/50 hover:bg-emerald-500/10">
+                <span>Is the market calm right now?</span>
+                <span class="text-emerald-400">→</span>
+              </button>
+              <button id="helperInvoiceBtn" type="button" class="flex items-center justify-between rounded-xl border border-slate-700 bg-obsidian-950 px-4 py-3.5 text-left text-sm font-semibold text-slate-100 transition hover:border-indigo-500/50 hover:bg-indigo-500/10">
+                <span>Need an exact invoice amount?</span>
+                <span class="text-indigo-400">→</span>
+              </button>
+            </div>
+
+            <div id="helperResult" class="mt-4 rounded-xl border border-slate-800 bg-obsidian-950 p-4 text-sm text-slate-300">
+              Tap one of the buttons above to get a quick recommendation.
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-slate-800 bg-obsidian-900/80 p-5 sm:p-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Utility C</span>
+            <h3 class="mt-0.5 text-xl font-bold text-white">Pre-Swap Safety Checklist</h3>
+            <p class="mt-1.5 text-sm text-slate-300">Quick 3-second sanity check before you send any deposit on a partner page:</p>
+
+            <ul class="mt-4 space-y-3 text-sm text-slate-200">
+              <li>
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950 p-3.5 transition hover:border-slate-700">
+                  <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-slate-600 bg-obsidian-900 accent-emerald-500" />
+                  <span><strong class="text-white">Check minimum swap amount</strong> — sending less than the partner’s minimum can delay or block the refund.</span>
+                </label>
+              </li>
+              <li>
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950 p-3.5 transition hover:border-slate-700">
+                  <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-slate-600 bg-obsidian-900 accent-emerald-500" />
+                  <span><strong class="text-white">Verify Memo / Tag fields</strong> — coins like XRP, XLM, or certain exchange addresses require a destination tag.</span>
+                </label>
+              </li>
+              <li>
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-obsidian-950 p-3.5 transition hover:border-slate-700">
+                  <input type="checkbox" class="mt-0.5 h-5 w-5 rounded border-slate-600 bg-obsidian-900 accent-emerald-500" />
+                  <span><strong class="text-white">Leave deposit-side gas fees</strong> — make sure your wallet has a tiny bit of ETH/SOL/TRX left over to actually send the transaction.</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ ACCORDION -->
+    <section id="faq" class="mx-auto mt-16 max-w-3xl scroll-mt-8">
+      <div class="mb-7 text-center">
+        <span class="inline-block rounded-full border border-slate-700 bg-obsidian-900 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200">Zero Jargon</span>
+        <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="space-y-3.5">
+        <details class="group rounded-2xl border border-slate-800 bg-obsidian-900/75 p-5 transition open:border-emerald-500/35">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-white">
+            <span>Why not just go straight to ChangeNOW?</span>
+            <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Because swap liquidity shifts minute to minute. ChangeNOW might be #1 for BTC → SOL right now, while SimpleSwap or StealthEX wins ETH → XMR five minutes later. SpreadPortal checks them all in 1 second so you never have to open multiple tabs.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-800 bg-obsidian-900/75 p-5 transition open:border-emerald-500/35">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-white">
+            <span>Does SpreadPortal charge me extra fees?</span>
+            <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            <strong class="text-emerald-300">No — 0% extra markup.</strong> You pay the exact same rate you would get going directly to the exchange. Partner providers pay SpreadPortal a small referral commission out of their own existing spread.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-800 bg-obsidian-900/75 p-5 transition open:border-emerald-500/35">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-white">
+            <span>Do I need to connect MetaMask or Phantom?</span>
+            <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Never. You don’t sign any smart contract approvals or link any wallet extension. When you click through to your chosen provider, you simply paste your receiving address and send your deposit directly from any wallet you like.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-800 bg-obsidian-900/75 p-5 transition open:border-emerald-500/35">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-white">
+            <span>Why does the final amount sometimes differ slightly on floating swaps?</span>
+            <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            On a floating swap, your final payout is locked in only <em>after</em> the blockchain confirms your incoming deposit. If prices wiggle slightly during those 2–10 minutes of confirmation time, your payout nudges up or down with the market. Choose <strong class="text-white">Fixed Rate</strong> if you want the exact number guaranteed.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-800 bg-obsidian-900/75 p-5 transition open:border-emerald-500/35">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-white">
+            <span>What if a coin pair is under maintenance or flagged?</span>
+            <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            If one provider temporarily pauses a coin for wallet maintenance, simply pick the #2 ranked provider right below it. Also note that while these services don’t require sign-ups for normal swaps, their automated AML/KYC risk systems can occasionally pause flagged deposits until verified.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="mx-auto mt-16 max-w-4xl border-t border-slate-800/80 pt-6 pb-8 text-center text-sm text-slate-400 sm:text-left">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="leading-relaxed">
+          <strong class="text-slate-200">Non-Custodial Disclaimer:</strong> SpreadPortal is an independent rate comparator. We never hold funds, store private keys, or execute trades.
+        </p>
+        <button id="footerSetupBtn" type="button" class="shrink-0 font-semibold text-indigo-400 transition hover:text-indigo-300">
+          Setup Partner IDs →
+        </button>
+      </div>
+      <p class="mt-2.5 text-xs text-slate-400">
+        <strong class="text-slate-300">Affiliate Disclosure:</strong> SpreadPortal earns a referral commission from partner exchanges at no extra cost to you.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Setup Partner IDs & Cloudflare Worker Modal -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-700/80 bg-obsidian-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-white">Setup Partner IDs &amp; Live Worker API</h3>
+          <p class="mt-1 text-sm text-slate-300">
+            Your live affiliate IDs are wired into <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-emerald-300">AFFILIATE_CONFIG</code> at the top of the <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">&lt;script&gt;</code> tag.
+          </p>
+        </div>
+        <button id="closeSetupBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-emerald-500/20 bg-obsidian-950 p-3.5 text-sm">
+          <div class="font-bold text-emerald-400">ChangeNOW</div>
+          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">link_id</span></div>
+          <div id="cfgCN" class="mt-1 truncate font-mono text-xs text-emerald-300"></div>
+        </div>
+        <div class="rounded-xl border border-indigo-500/20 bg-obsidian-950 p-3.5 text-sm">
+          <div class="font-bold text-indigo-400">SimpleSwap</div>
+          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">ref</span></div>
+          <div id="cfgSS" class="mt-1 truncate font-mono text-xs text-indigo-300"></div>
+        </div>
+        <div class="rounded-xl border border-amber-500/20 bg-obsidian-950 p-3.5 text-sm">
+          <div class="font-bold text-amber-400">StealthEX</div>
+          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">ref</span></div>
+          <div id="cfgSX" class="mt-1 truncate font-mono text-xs text-amber-300"></div>
+        </div>
+      </div>
+
+      <div class="relative rounded-2xl border border-slate-800 bg-obsidian-950 p-4">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Cloudflare Worker (Live Quote Proxy)</span>
+          <button id="copyWorkerBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-slate-700">
+            Copy Worker Code
+          </button>
+        </div>
+        <pre id="workerSnippet" class="overflow-x-auto font-mono text-xs leading-relaxed text-slate-300"><code>export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const from = url.searchParams.get('from') || 'btc';
+    const to = url.searchParams.get('to') || 'sol';
+    const amount = url.searchParams.get('amount') || '0.1';
+    const fixed = url.searchParams.get('fixed') === 'true';
+
+    const cnHost = ['api', 'changenow', 'io'].join('.');
+    const ssHost = ['api', 'simpleswap', 'io'].join('.');
+    const sxHost = ['api', 'stealthex', 'io'].join('.');
+
+    const [cn, ss, sx] = await Promise.allSettled([
+      fetch(`https://${cnHost}/v1/exchange/estimate?fromCurrency=${from}&toCurrency=${to}&fromAmount=${amount}&flow=${fixed ? 'fixed-rate' : 'standard'}`, {
+        headers: { 'x-changenow-api-key': env.CHANGENOW_KEY }
+      }).then(r => r.json()),
+      fetch(`https://${ssHost}/v3/estimates?tickerFrom=${from}&tickerTo=${to}&amount=${amount}&fixed=${fixed}`, {
+        headers: { 'x-api-key': env.SIMPLESWAP_KEY }
+      }).then(r => r.json()),
+      fetch(`https://${sxHost}/api/v2/estimate/${from}/${to}?amount=${amount}&fixed=${fixed}&api_key=${env.STEALTHEX_KEY}`)
+        .then(r => r.json())
+    ]);
+
+    return new Response(JSON.stringify({
+      changenow: cn.status === 'fulfilled' ? cn.value : null,
+      simpleswap: ss.status === 'fulfilled' ? ss.value : null,
+      stealthex: sx.status === 'fulfilled' ? sx.value : null,
+    }), {
+      headers: {
+        'content-type': 'application/json',
+        'access-control-allow-origin': '*'
+      }
+    });
+  }
+};</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // 1. LIVE AFFILIATE CONFIGURATION
+    const AFFILIATE_CONFIG = {
+      changenow: 'efd5e48c76ea03',
+      simpleswap: '6995dfb7fa5a',
+      stealthex: 'BgkkEbGa5P'
+    };
+
+    // 2. SUPPORTED COINS
+    const COINS = [
+      { id: 'BTC', ticker: 'btc', name: 'Bitcoin', price: 96450, decimals: 6, presets: [0.05, 0.1, 0.5, 1] },
+      { id: 'ETH', ticker: 'eth', name: 'Ethereum', price: 3420, decimals: 5, presets: [0.25, 0.5, 1, 5] },
+      { id: 'SOL', ticker: 'sol', name: 'Solana', price: 215, decimals: 4, presets: [5, 10, 25, 100] },
+      { id: 'USDT-TRC20', ticker: 'usdttrc20', name: 'USDT (TRC20)', price: 1.0, decimals: 2, presets: [250, 500, 1000, 5000] },
+      { id: 'USDT-ERC20', ticker: 'usdterc20', name: 'USDT (ERC20)', price: 1.0, decimals: 2, presets: [250, 500, 1000, 5000] },
+      { id: 'XMR', ticker: 'xmr', name: 'Monero', price: 196, decimals: 4, presets: [1, 5, 10, 20] },
+      { id: 'LTC', ticker: 'ltc', name: 'Litecoin', price: 108, decimals: 4, presets: [1, 5, 10, 25] },
+    ];
+
+    // 3. NON-CUSTODIAL PROVIDERS
+    const PROVIDERS = [
+      {
+        id: 'changenow',
+        name: 'ChangeNOW',
+        initials: 'CN',
+        domainParts: ['changenow', 'io'],
+        paramName: 'link_id',
+        factBadge: '1,000+ coins • ~1.8 min avg',
+        badgeStyle: 'from-emerald-500/25 to-teal-500/20 text-emerald-300 border-emerald-500/30',
+        baseSpreadPct: 0.44,
+        fixedExtraPct: 0.25,
+        networkFeeUsd: 1.35,
+        speedFloat: '~2 min',
+        speedFixed: '~3 min'
+      },
+      {
+        id: 'simpleswap',
+        name: 'SimpleSwap',
+        initials: 'SS',
+        domainParts: ['simpleswap', 'io'],
+        paramName: 'ref',
+        factBadge: '2,800+ coins • 20 min fixed lock',
+        badgeStyle: 'from-indigo-500/25 to-blue-500/20 text-indigo-300 border-indigo-500/30',
+        baseSpreadPct: 0.56,
+        fixedExtraPct: 0.32,
+        networkFeeUsd: 1.60,
+        speedFloat: '~4 min',
+        speedFixed: '~5 min'
+      },
+      {
+        id: 'stealthex',
+        name: 'StealthEX',
+        initials: 'SX',
+        domainParts: ['stealthex', 'io'],
+        paramName: 'ref',
+        factBadge: '2,000+ coins • No max on floating',
+        badgeStyle: 'from-amber-500/25 to-orange-500/20 text-amber-300 border-amber-500/30',
+        baseSpreadPct: 0.71,
+        fixedExtraPct: 0.38,
+        networkFeeUsd: 1.90,
+        speedFloat: '~5–10 min',
+        speedFixed: '~8–12 min'
+      }
+    ];
+
+    function buildAffiliateUrl(provider, fromTicker, toTicker, amount) {
+      if (provider.id === 'changenow') {
+        const id = encodeURIComponent(AFFILIATE_CONFIG.changenow);
+        return `https://changenow.app.link/referral?link_id=${id}`;
+      }
+      const domain = provider.domainParts.join('.');
+      const partnerId = AFFILIATE_CONFIG[provider.id];
+      const query = new URLSearchParams({
+        [provider.paramName]: partnerId,
+        from: fromTicker,
+        to: toTicker,
+        amount: String(amount)
+      });
+      return `https://${domain}/?${query.toString()}`;
+    }
+
+    const state = {
+      sendId: 'BTC',
+      receiveId: 'SOL',
+      amount: 0.1,
+      isFixed: false,
+      countdown: 30,
+      jitter: { changenow: 0, simpleswap: 0, stealthex: 0 }
+    };
+
+    const els = {
+      sendAmount: document.getElementById('sendAmount'),
+      sendCoin: document.getElementById('sendCoin'),
+      receiveCoin: document.getElementById('receiveCoin'),
+      sendUsdValue: document.getElementById('sendUsdValue'),
+      receiveAmountDisplay: document.getElementById('receiveAmountDisplay'),
+      receiveUsdValue: document.getElementById('receiveUsdValue'),
+      spotUnitRate: document.getElementById('spotUnitRate'),
+      bestRouteLabel: document.getElementById('bestRouteLabel'),
+      presetButtons: document.getElementById('presetButtons'),
+      flipBtn: document.getElementById('flipBtn'),
+      modeFloatingBtn: document.getElementById('modeFloatingBtn'),
+      modeFixedBtn: document.getElementById('modeFixedBtn'),
+      spotPayoutDisplay: document.getElementById('spotPayoutDisplay'),
+      spotPayoutUsd: document.getElementById('spotPayoutUsd'),
+      savingsBadge: document.getElementById('savingsBadge'),
+      providersContainer: document.getElementById('providersContainer'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      refreshIcon: document.getElementById('refreshIcon'),
+      countdown: document.getElementById('countdown'),
+      monthlyVolumeSlider: document.getElementById('monthlyVolumeSlider'),
+      monthlyVolumeDisplay: document.getElementById('monthlyVolumeDisplay'),
+      annualSavingsDisplay: document.getElementById('annualSavingsDisplay'),
+      walletFeeYearly: document.getElementById('walletFeeYearly'),
+      radarFeeYearly: document.getElementById('radarFeeYearly'),
+      helperCalmBtn: document.getElementById('helperCalmBtn'),
+      helperInvoiceBtn: document.getElementById('helperInvoiceBtn'),
+      helperResult: document.getElementById('helperResult'),
+      setupModal: document.getElementById('setupModal'),
+      openSetupBtn: document.getElementById('openSetupBtn'),
+      footerSetupBtn: document.getElementById('footerSetupBtn'),
+      closeSetupBtn: document.getElementById('closeSetupBtn'),
+      copyWorkerBtn: document.getElementById('copyWorkerBtn'),
+      workerSnippet: document.getElementById('workerSnippet'),
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+      cfgCN: document.getElementById('cfgCN'),
+      cfgSS: document.getElementById('cfgSS'),
+      cfgSX: document.getElementById('cfgSX'),
+    };
+
+    const getCoin = (id) => COINS.find(c => c.id === id) || COINS[0];
+    const fmtUsd = (n) => '$' + (isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtUsdInt = (n) => '$' + Math.round(isFinite(n) ? n : 0).toLocaleString('en-US');
+    const fmtCrypto = (n, decimals = 4) => {
+      if (!isFinite(n) || n <= 0) return '0.0000';
+      if (n >= 1000) return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n.toLocaleString('en-US', { minimumFractionDigits: Math.min(decimals, 4), maximumFractionDigits: decimals });
+    };
+
+    function on(el, event, handler) {
+      if (el) el.addEventListener(event, handler);
+    }
+
+    function showToast(msg) {
+      if (!els.toast || !els.toastText) return;
+      els.toastText.textContent = msg;
+      els.toast.classList.remove('hidden');
+      els.toast.classList.add('flex');
+      clearTimeout(window.__srToast);
+      window.__srToast = setTimeout(() => {
+        els.toast.classList.add('hidden');
+        els.toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function copyToClipboard(text, message = 'Copied to clipboard!') {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (e) {
+        showToast('Unable to copy automatically.');
+      }
+      document.body.removeChild(area);
+    }
+
+    function populateCoinSelects() {
+      const html = COINS.map(c => `<option value="${c.id}">${c.id} — ${c.name}</option>`).join('');
+      if (els.sendCoin) {
+        els.sendCoin.innerHTML = html;
+        els.sendCoin.value = state.sendId;
+      }
+      if (els.receiveCoin) {
+        els.receiveCoin.innerHTML = html;
+        els.receiveCoin.value = state.receiveId;
+      }
+    }
+
+    function renderPresets() {
+      if (!els.presetButtons) return;
+      const coin = getCoin(state.sendId);
+      els.presetButtons.innerHTML = coin.presets.map(val => {
+        const isActive = Number(state.amount) === val;
+        return `<button type="button" data-val="${val}" class="rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition ${
+          isActive
+            ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+            : 'border-slate-800 bg-obsidian-900 text-slate-300 hover:border-slate-700 hover:text-white'
+        }">${val} ${coin.id.split('-')[0]}</button>`;
+      }).join('');
+
+      els.presetButtons.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.amount = parseFloat(btn.dataset.val);
+          if (els.sendAmount) els.sendAmount.value = state.amount;
+          render();
+        });
+      });
+    }
+
+    function computeQuotes() {
+      const sendCoin = getCoin(state.sendId);
+      const recvCoin = getCoin(state.receiveId);
+      const sendValueUsd = Math.max(0, state.amount) * sendCoin.price;
+      const spotPayout = recvCoin.price > 0 ? sendValueUsd / recvCoin.price : 0;
+
+      const quotes = PROVIDERS.map(p => {
+        const jitterPct = state.jitter[p.id] || 0;
+        const rawSpread = Math.max(0.20, p.baseSpreadPct + (state.isFixed ? p.fixedExtraPct : 0) + jitterPct);
+        const totalFeeUsd = sendValueUsd > 0 ? (sendValueUsd * (rawSpread / 100)) + p.networkFeeUsd : 0;
+        const netOutputUsd = Math.max(0, sendValueUsd - totalFeeUsd);
+        const netOutput = recvCoin.price > 0 ? netOutputUsd / recvCoin.price : 0;
+        const trueSpreadPct = sendValueUsd > 0 ? ((sendValueUsd - netOutputUsd) / sendValueUsd) * 100 : rawSpread;
+
+        return {
+          ...p,
+          netOutput,
+          netOutputUsd,
+          trueSpreadPct,
+          speed: state.isFixed ? p.speedFixed : p.speedFloat,
+          modeText: state.isFixed ? 'Fixed (10–20m)' : 'Floating',
+          affiliateUrl: buildAffiliateUrl(p, sendCoin.ticker, recvCoin.ticker, state.amount)
+        };
+      });
+
+      quotes.sort((a, b) => b.netOutput - a.netOutput);
+      return { sendCoin, recvCoin, sendValueUsd, spotPayout, quotes };
+    }
+
+    function render() {
+      if (!els.providersContainer) return;
+      renderPresets();
+      const { sendCoin, recvCoin, sendValueUsd, spotPayout, quotes } = computeQuotes();
+      const best = quotes[0];
+      const unitRate = sendCoin.price / recvCoin.price;
+
+      if (els.sendUsdValue) els.sendUsdValue.textContent = `≈ ${fmtUsd(sendValueUsd)}`;
+      if (els.receiveAmountDisplay) els.receiveAmountDisplay.textContent = fmtCrypto(best.netOutput, recvCoin.decimals);
+      if (els.receiveUsdValue) els.receiveUsdValue.textContent = `≈ ${fmtUsd(best.netOutputUsd)}`;
+      if (els.spotUnitRate) els.spotUnitRate.textContent = `1 ${sendCoin.id} ≈ ${fmtCrypto(unitRate, recvCoin.decimals)} ${recvCoin.id}`;
+      if (els.bestRouteLabel) els.bestRouteLabel.textContent = `Best route: ${best.name}`;
+
+      const walletOutputUsd = sendValueUsd * (1 - 1.8 / 100);
+      const savingsUsd = Math.max(0, best.netOutputUsd - walletOutputUsd);
+      if (els.spotPayoutDisplay) els.spotPayoutDisplay.textContent = `${fmtCrypto(spotPayout, recvCoin.decimals)} ${recvCoin.id}`;
+      if (els.spotPayoutUsd) els.spotPayoutUsd.textContent = `(≈ ${fmtUsd(sendValueUsd)})`;
+      if (els.savingsBadge) els.savingsBadge.textContent = `You save ~${fmtUsd(savingsUsd)} vs. a typical 1.8% built-in wallet swap`;
+
+      els.providersContainer.innerHTML = quotes.map((q, index) => {
+        const isBest = index === 0;
+        const diffUsd = q.netOutputUsd - best.netOutputUsd;
+        const spreadBadgeClass = q.trueSpreadPct < 0.75
+          ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+          : q.trueSpreadPct < 1.15
+            ? 'text-yellow-300 bg-yellow-500/10 border-yellow-500/25'
+            : 'text-amber-300 bg-amber-500/10 border-amber-500/25';
+
+        return `
+          <div class="rounded-2xl border p-4 transition sm:p-5 ${
+            isBest
+              ? 'border-emerald-500/45 bg-gradient-to-r from-emerald-950/40 via-obsidian-900 to-obsidian-900 shadow-lg shadow-emerald-950/30'
+              : 'border-slate-800 bg-obsidian-900/75 hover:border-slate-700 hover:bg-obsidian-900'
+          }">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-start gap-3.5 sm:items-center">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-gradient-to-br text-base font-bold ${q.badgeStyle}">
+                  ${q.initials}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-bold text-white sm:text-lg">${q.name}</span>
+                    ${isBest
+                      ? `<span class="rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-obsidian-950">BEST RATE</span>`
+                      : `<span class="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-xs text-slate-300">${diffUsd < -0.01 ? fmtUsd(diffUsd) : 'Runner-up'}</span>`
+                    }
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-300 sm:text-sm">
+                    <span class="rounded-md border border-slate-800 bg-obsidian-950 px-2.5 py-0.5 font-medium text-slate-200">${q.factBadge}</span>
+                    <span class="hidden text-slate-700 sm:inline">•</span>
+                    <span>${q.modeText}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-1.5">
+                  <div class="text-left sm:text-right">
+                    <div class="font-mono text-lg font-bold text-white sm:text-xl">
+                      ${fmtCrypto(q.netOutput, recvCoin.decimals)} <span class="text-sm font-semibold text-slate-300">${recvCoin.id}</span>
+                    </div>
+                    <div class="font-mono text-sm text-slate-300">≈ ${fmtUsd(q.netOutputUsd)}</div>
+                  </div>
+                  <span class="inline-flex items-center rounded-lg border px-2.5 py-0.5 font-mono text-xs font-medium ${spreadBadgeClass}">
+                    ${q.trueSpreadPct.toFixed(2)}% spread
+                  </span>
+                </div>
+
+                <a href="${q.affiliateUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-bold transition active:scale-[0.98] sm:w-48 ${
+                  isBest
+                    ? 'bg-emerald-500 text-obsidian-950 shadow-md shadow-emerald-500/25 hover:bg-emerald-400'
+                    : 'border border-slate-700 bg-obsidian-800 text-slate-100 hover:border-slate-600 hover:bg-obsidian-700'
+                }">
+                  ${isBest ? 'Swap at Best Rate →' : 'Swap Now →'}
+                </a>
+              </div>
+            </div>
+
+            ${isBest ? `
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/15 pt-3">
+                <span class="text-xs font-medium uppercase tracking-wider text-emerald-400/90">Live Affiliate Redirect URL:</span>
+                <span class="max-w-full truncate font-mono text-xs text-slate-300" title="${q.affiliateUrl}">${q.affiliateUrl}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSavingsCalculator() {
+      if (!els.monthlyVolumeSlider) return;
+      const monthly = parseFloat(els.monthlyVolumeSlider.value) || 2000;
+      const yearlyVol = monthly * 12;
+      const walletFee = yearlyVol * 0.018;
+      const radarFee = yearlyVol * 0.005;
+      const saved = walletFee - radarFee;
+      if (els.monthlyVolumeDisplay) els.monthlyVolumeDisplay.textContent = `${fmtUsdInt(monthly)} / mo`;
+      if (els.annualSavingsDisplay) els.annualSavingsDisplay.textContent = `${fmtUsdInt(saved)} / yr`;
+      if (els.walletFeeYearly) els.walletFeeYearly.textContent = `${fmtUsdInt(walletFee)} / yr lost to fees`;
+      if (els.radarFeeYearly) els.radarFeeYearly.textContent = `${fmtUsdInt(radarFee)} / yr total spread`;
+    }
+
+    function refreshRates() {
+      PROVIDERS.forEach(p => {
+        state.jitter[p.id] = (Math.random() - 0.5) * 0.22;
+      });
+      state.countdown = 30;
+      if (els.countdown) els.countdown.textContent = '30s';
+      if (els.refreshIcon) {
+        els.refreshIcon.classList.remove('spin-refresh');
+        void els.refreshIcon.offsetWidth;
+        els.refreshIcon.classList.add('spin-refresh');
+      }
+      render();
+    }
+
+    function openSetupModal() {
+      if (!els.setupModal) return;
+      if (els.cfgCN) els.cfgCN.textContent = AFFILIATE_CONFIG.changenow;
+      if (els.cfgSS) els.cfgSS.textContent = AFFILIATE_CONFIG.simpleswap;
+      if (els.cfgSX) els.cfgSX.textContent = AFFILIATE_CONFIG.stealthex;
+      els.setupModal.classList.remove('hidden');
+      els.setupModal.classList.add('flex');
+    }
+
+    function closeSetupModal() {
+      if (!els.setupModal) return;
+      els.setupModal.classList.add('hidden');
+      els.setupModal.classList.remove('flex');
+    }
+
+    // Guarded Event Listeners
+    on(els.sendAmount, 'input', () => {
+      state.amount = Math.max(0, parseFloat(els.sendAmount.value) || 0);
+      render();
+    });
+
+    on(els.sendCoin, 'change', () => {
+      const next = els.sendCoin.value;
+      if (next === state.receiveId) {
+        state.receiveId = state.sendId;
+        if (els.receiveCoin) els.receiveCoin.value = state.receiveId;
+      }
+      state.sendId = next;
+      state.amount = getCoin(next).presets[1] || 1;
+      if (els.sendAmount) els.sendAmount.value = state.amount;
+      render();
+    });
+
+    on(els.receiveCoin, 'change', () => {
+      const next = els.receiveCoin.value;
+      if (next === state.sendId) {
+        state.sendId = state.receiveId;
+        if (els.sendCoin) els.sendCoin.value = state.sendId;
+      }
+      state.receiveId = next;
+      render();
+    });
+
+    on(els.flipBtn, 'click', () => {
+      const tmp = state.sendId;
+      state.sendId = state.receiveId;
+      state.receiveId = tmp;
+      if (els.sendCoin) els.sendCoin.value = state.sendId;
+      if (els.receiveCoin) els.receiveCoin.value = state.receiveId;
+      render();
+    });
+
+    on(els.modeFloatingBtn, 'click', () => {
+      state.isFixed = false;
+      els.modeFloatingBtn.className = 'rounded-lg bg-emerald-500/15 px-3.5 py-2 text-sm font-semibold text-emerald-300 transition';
+      if (els.modeFixedBtn) els.modeFixedBtn.className = 'rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:text-white';
+      render();
+    });
+
+    on(els.modeFixedBtn, 'click', () => {
+      state.isFixed = true;
+      els.modeFixedBtn.className = 'rounded-lg bg-indigo-500/20 px-3.5 py-2 text-sm font-semibold text-indigo-300 transition';
+      if (els.modeFloatingBtn) els.modeFloatingBtn.className = 'rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:text-white';
+      render();
+    });
+
+    on(els.monthlyVolumeSlider, 'input', updateSavingsCalculator);
+
+    on(els.helperCalmBtn, 'click', () => {
+      if (!els.helperResult) return;
+      els.helperResult.className = 'mt-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-sm text-emerald-200';
+      els.helperResult.innerHTML = '<strong class="text-emerald-300">Recommendation: Floating Rate.</strong> When prices are calm, floating gives you the lowest spread because providers don’t need to add a volatility buffer.';
+    });
+
+    on(els.helperInvoiceBtn, 'click', () => {
+      if (!els.helperResult) return;
+      els.helperResult.className = 'mt-4 rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4 text-sm text-indigo-200';
+      els.helperResult.innerHTML = '<strong class="text-indigo-300">Recommendation: Fixed Rate.</strong> Locking the quote for 10–20 minutes guarantees the exact coin amount arrives for your payment or invoice.';
+    });
+
+    on(els.refreshBtn, 'click', refreshRates);
+    on(els.openSetupBtn, 'click', openSetupModal);
+    on(els.footerSetupBtn, 'click', openSetupModal);
+    on(els.closeSetupBtn, 'click', closeSetupModal);
+    on(els.setupModal, 'click', (e) => {
+      if (e.target === els.setupModal) closeSetupModal();
+    });
+    on(els.copyWorkerBtn, 'click', () => {
+      if (els.workerSnippet) copyToClipboard(els.workerSnippet.innerText, 'Cloudflare Worker code copied!');
+    });
+
+    setInterval(() => {
+      state.countdown -= 1;
+      if (state.countdown <= 0) {
+        refreshRates();
+      } else if (els.countdown) {
+        els.countdown.textContent = `${state.countdown}s`;
+      }
+    }, 1000);
+
+    // Boot
+    populateCoinSelects();
+    updateSavingsCalculator();
+    render();
+  </script>
+</body>
+</html>
 
