@@ -120,13 +120,18 @@
   <div class="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
 
     <!-- Top Navigation Bar -->
-    <header class="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-obsidian-900/70 px-4 py-3.5">
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="#top" class="flex items-center gap-2.5 text-base font-extrabold tracking-tight text-white">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-sm text-emerald-400">SP</span>
-          <span>SpreadPortal</span>
+    <header class="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800/80 bg-obsidian-900/75 px-5 py-4 shadow-lg shadow-black/25">
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="#top" class="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/25 via-teal-500/20 to-indigo-500/20 shadow-md shadow-emerald-950/50">
+            <svg class="h-6 w-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+              <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </span>
+          <span class="bg-gradient-to-r from-white via-slate-100 to-emerald-300 bg-clip-text text-transparent">SpreadPortal</span>
         </a>
-        <nav class="hidden items-center gap-5 text-sm font-medium text-slate-300 sm:flex">
+        <nav class="hidden items-center gap-5 text-sm font-medium text-slate-300 md:flex">
           <a href="#comparator" class="transition hover:text-white">Compare</a>
           <a href="#how-it-works" class="transition hover:text-white">How It Works</a>
           <a href="#fee-guide" class="transition hover:text-white">Fee Guide</a>
@@ -139,9 +144,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span id="countdown">30s</span>
-        </button>
-        <button id="openSetupBtn" type="button" class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 px-3.5 py-2 text-sm font-semibold text-indigo-300 transition hover:bg-indigo-500/20">
-          Setup Partner IDs
         </button>
       </div>
     </header>
@@ -189,7 +191,7 @@
 
         <div class="rounded-2xl border border-slate-800/90 bg-obsidian-900/80 p-4 transition hover:border-emerald-500/35">
           <div class="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 font-mono text-sm font-bold text-amber-400">4</div>
-          <h2 class="text-sm font-bold text-white sm:text-base">Zero Custody & Fallback Backup</h2>
+          <h2 class="text-sm font-bold text-white sm:text-base">Zero Custody &amp; Fallback Backup</h2>
           <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
             No accounts, no KYC sign-ups, no wallet connect. If one provider puts a pair in maintenance, the #2 route is right underneath.
           </p>
@@ -542,108 +544,22 @@
 
     <!-- FOOTER -->
     <footer class="mx-auto mt-16 max-w-4xl border-t border-slate-800/80 pt-6 pb-8 text-center text-sm text-slate-400 sm:text-left">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="leading-relaxed">
-          <strong class="text-slate-200">Non-Custodial Disclaimer:</strong> SpreadPortal is an independent rate comparator. We never hold funds, store private keys, or execute trades.
-        </p>
-        <button id="footerSetupBtn" type="button" class="shrink-0 font-semibold text-indigo-400 transition hover:text-indigo-300">
-          Setup Partner IDs →
-        </button>
-      </div>
+      <p class="leading-relaxed">
+        <strong class="text-slate-200">Non-Custodial Disclaimer:</strong> SpreadPortal is an independent rate comparator. We never hold funds, store private keys, or execute trades.
+      </p>
       <p class="mt-2.5 text-xs text-slate-400">
         <strong class="text-slate-300">Affiliate Disclosure:</strong> SpreadPortal earns a referral commission from partner exchanges at no extra cost to you.
       </p>
     </footer>
   </div>
 
-  <!-- Setup Partner IDs & Cloudflare Worker Modal -->
-  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-700/80 bg-obsidian-900 p-6 shadow-2xl">
-      <div class="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <h3 class="text-xl font-bold text-white">Setup Partner IDs &amp; Live Worker API</h3>
-          <p class="mt-1 text-sm text-slate-300">
-            Your live affiliate IDs are wired into <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-emerald-300">AFFILIATE_CONFIG</code> at the top of the <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-200">&lt;script&gt;</code> tag.
-          </p>
-        </div>
-        <button id="closeSetupBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div class="rounded-xl border border-emerald-500/20 bg-obsidian-950 p-3.5 text-sm">
-          <div class="font-bold text-emerald-400">ChangeNOW</div>
-          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">link_id</span></div>
-          <div id="cfgCN" class="mt-1 truncate font-mono text-xs text-emerald-300"></div>
-        </div>
-        <div class="rounded-xl border border-indigo-500/20 bg-obsidian-950 p-3.5 text-sm">
-          <div class="font-bold text-indigo-400">SimpleSwap</div>
-          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">ref</span></div>
-          <div id="cfgSS" class="mt-1 truncate font-mono text-xs text-indigo-300"></div>
-        </div>
-        <div class="rounded-xl border border-amber-500/20 bg-obsidian-950 p-3.5 text-sm">
-          <div class="font-bold text-amber-400">StealthEX</div>
-          <div class="mt-1 font-mono text-xs text-slate-400">Param: <span class="text-slate-200">ref</span></div>
-          <div id="cfgSX" class="mt-1 truncate font-mono text-xs text-amber-300"></div>
-        </div>
-      </div>
-
-      <div class="relative rounded-2xl border border-slate-800 bg-obsidian-950 p-4">
-        <div class="mb-2 flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Cloudflare Worker (Live Quote Proxy)</span>
-          <button id="copyWorkerBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-slate-700">
-            Copy Worker Code
-          </button>
-        </div>
-        <pre id="workerSnippet" class="overflow-x-auto font-mono text-xs leading-relaxed text-slate-300"><code>export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const from = url.searchParams.get('from') || 'btc';
-    const to = url.searchParams.get('to') || 'sol';
-    const amount = url.searchParams.get('amount') || '0.1';
-    const fixed = url.searchParams.get('fixed') === 'true';
-
-    const cnHost = ['api', 'changenow', 'io'].join('.');
-    const ssHost = ['api', 'simpleswap', 'io'].join('.');
-    const sxHost = ['api', 'stealthex', 'io'].join('.');
-
-    const [cn, ss, sx] = await Promise.allSettled([
-      fetch(`https://${cnHost}/v1/exchange/estimate?fromCurrency=${from}&toCurrency=${to}&fromAmount=${amount}&flow=${fixed ? 'fixed-rate' : 'standard'}`, {
-        headers: { 'x-changenow-api-key': env.CHANGENOW_KEY }
-      }).then(r => r.json()),
-      fetch(`https://${ssHost}/v3/estimates?tickerFrom=${from}&tickerTo=${to}&amount=${amount}&fixed=${fixed}`, {
-        headers: { 'x-api-key': env.SIMPLESWAP_KEY }
-      }).then(r => r.json()),
-      fetch(`https://${sxHost}/api/v2/estimate/${from}/${to}?amount=${amount}&fixed=${fixed}&api_key=${env.STEALTHEX_KEY}`)
-        .then(r => r.json())
-    ]);
-
-    return new Response(JSON.stringify({
-      changenow: cn.status === 'fulfilled' ? cn.value : null,
-      simpleswap: ss.status === 'fulfilled' ? ss.value : null,
-      stealthex: sx.status === 'fulfilled' ? sx.value : null,
-    }), {
-      headers: {
-        'content-type': 'application/json',
-        'access-control-allow-origin': '*'
-      }
-    });
-  }
-};</code></pre>
-      </div>
-    </div>
-  </div>
-
   <!-- Application Script -->
   <script>
-    // 1. LIVE AFFILIATE CONFIGURATION
-    const AFFILIATE_CONFIG = {
-      changenow: 'efd5e48c76ea03',
-      simpleswap: '6995dfb7fa5a',
-      stealthex: 'BgkkEbGa5P'
+    // 1. LIVE AFFILIATE LINKS
+    const AFFILIATE_URLS = {
+      changenow: 'https://changenow.app.link/referral?link_id=efd5e48c76ea03',
+      simpleswap: 'https://simpleswap.io/?ref=6995dfb7fa5a',
+      stealthex: 'https://stealthex.io/?ref=BgkkEbGa5P'
     };
 
     // 2. SUPPORTED COINS
@@ -663,8 +579,6 @@
         id: 'changenow',
         name: 'ChangeNOW',
         initials: 'CN',
-        domainParts: ['changenow', 'io'],
-        paramName: 'link_id',
         factBadge: '1,000+ coins • ~1.8 min avg',
         badgeStyle: 'from-emerald-500/25 to-teal-500/20 text-emerald-300 border-emerald-500/30',
         baseSpreadPct: 0.44,
@@ -677,8 +591,6 @@
         id: 'simpleswap',
         name: 'SimpleSwap',
         initials: 'SS',
-        domainParts: ['simpleswap', 'io'],
-        paramName: 'ref',
         factBadge: '2,800+ coins • 20 min fixed lock',
         badgeStyle: 'from-indigo-500/25 to-blue-500/20 text-indigo-300 border-indigo-500/30',
         baseSpreadPct: 0.56,
@@ -691,8 +603,6 @@
         id: 'stealthex',
         name: 'StealthEX',
         initials: 'SX',
-        domainParts: ['stealthex', 'io'],
-        paramName: 'ref',
         factBadge: '2,000+ coins • No max on floating',
         badgeStyle: 'from-amber-500/25 to-orange-500/20 text-amber-300 border-amber-500/30',
         baseSpreadPct: 0.71,
@@ -703,20 +613,8 @@
       }
     ];
 
-    function buildAffiliateUrl(provider, fromTicker, toTicker, amount) {
-      if (provider.id === 'changenow') {
-        const id = encodeURIComponent(AFFILIATE_CONFIG.changenow);
-        return `https://changenow.app.link/referral?link_id=${id}`;
-      }
-      const domain = provider.domainParts.join('.');
-      const partnerId = AFFILIATE_CONFIG[provider.id];
-      const query = new URLSearchParams({
-        [provider.paramName]: partnerId,
-        from: fromTicker,
-        to: toTicker,
-        amount: String(amount)
-      });
-      return `https://${domain}/?${query.toString()}`;
+    function buildAffiliateUrl(provider) {
+      return AFFILIATE_URLS[provider.id] || '#';
     }
 
     const state = {
@@ -756,17 +654,8 @@
       helperCalmBtn: document.getElementById('helperCalmBtn'),
       helperInvoiceBtn: document.getElementById('helperInvoiceBtn'),
       helperResult: document.getElementById('helperResult'),
-      setupModal: document.getElementById('setupModal'),
-      openSetupBtn: document.getElementById('openSetupBtn'),
-      footerSetupBtn: document.getElementById('footerSetupBtn'),
-      closeSetupBtn: document.getElementById('closeSetupBtn'),
-      copyWorkerBtn: document.getElementById('copyWorkerBtn'),
-      workerSnippet: document.getElementById('workerSnippet'),
       toast: document.getElementById('toast'),
       toastText: document.getElementById('toastText'),
-      cfgCN: document.getElementById('cfgCN'),
-      cfgSS: document.getElementById('cfgSS'),
-      cfgSX: document.getElementById('cfgSX'),
     };
 
     const getCoin = (id) => COINS.find(c => c.id === id) || COINS[0];
@@ -780,34 +669,6 @@
 
     function on(el, event, handler) {
       if (el) el.addEventListener(event, handler);
-    }
-
-    function showToast(msg) {
-      if (!els.toast || !els.toastText) return;
-      els.toastText.textContent = msg;
-      els.toast.classList.remove('hidden');
-      els.toast.classList.add('flex');
-      clearTimeout(window.__srToast);
-      window.__srToast = setTimeout(() => {
-        els.toast.classList.add('hidden');
-        els.toast.classList.remove('flex');
-      }, 2200);
-    }
-
-    function copyToClipboard(text, message = 'Copied to clipboard!') {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      try {
-        document.execCommand('copy');
-        showToast(message);
-      } catch (e) {
-        showToast('Unable to copy automatically.');
-      }
-      document.body.removeChild(area);
     }
 
     function populateCoinSelects() {
@@ -864,7 +725,7 @@
           trueSpreadPct,
           speed: state.isFixed ? p.speedFixed : p.speedFloat,
           modeText: state.isFixed ? 'Fixed (10–20m)' : 'Floating',
-          affiliateUrl: buildAffiliateUrl(p, sendCoin.ticker, recvCoin.ticker, state.amount)
+          affiliateUrl: buildAffiliateUrl(p)
         };
       });
 
@@ -949,13 +810,6 @@
                 </a>
               </div>
             </div>
-
-            ${isBest ? `
-              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/15 pt-3">
-                <span class="text-xs font-medium uppercase tracking-wider text-emerald-400/90">Live Affiliate Redirect URL:</span>
-                <span class="max-w-full truncate font-mono text-xs text-slate-300" title="${q.affiliateUrl}">${q.affiliateUrl}</span>
-              </div>
-            ` : ''}
           </div>
         `;
       }).join('');
@@ -986,21 +840,6 @@
         els.refreshIcon.classList.add('spin-refresh');
       }
       render();
-    }
-
-    function openSetupModal() {
-      if (!els.setupModal) return;
-      if (els.cfgCN) els.cfgCN.textContent = AFFILIATE_CONFIG.changenow;
-      if (els.cfgSS) els.cfgSS.textContent = AFFILIATE_CONFIG.simpleswap;
-      if (els.cfgSX) els.cfgSX.textContent = AFFILIATE_CONFIG.stealthex;
-      els.setupModal.classList.remove('hidden');
-      els.setupModal.classList.add('flex');
-    }
-
-    function closeSetupModal() {
-      if (!els.setupModal) return;
-      els.setupModal.classList.add('hidden');
-      els.setupModal.classList.remove('flex');
     }
 
     // Guarded Event Listeners
@@ -1069,15 +908,6 @@
     });
 
     on(els.refreshBtn, 'click', refreshRates);
-    on(els.openSetupBtn, 'click', openSetupModal);
-    on(els.footerSetupBtn, 'click', openSetupModal);
-    on(els.closeSetupBtn, 'click', closeSetupModal);
-    on(els.setupModal, 'click', (e) => {
-      if (e.target === els.setupModal) closeSetupModal();
-    });
-    on(els.copyWorkerBtn, 'click', () => {
-      if (els.workerSnippet) copyToClipboard(els.workerSnippet.innerText, 'Cloudflare Worker code copied!');
-    });
 
     setInterval(() => {
       state.countdown -= 1;
@@ -1095,4 +925,3 @@
   </script>
 </body>
 </html>
-
