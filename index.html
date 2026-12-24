@@ -578,9 +578,10 @@
       {
         id: 'changenow',
         name: 'ChangeNOW',
-        initials: 'CN',
+        iconSvg: `<svg class="h-7 w-7 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+        accentBorder: 'border-l-emerald-500',
         factBadge: '1,000+ coins • ~1.8 min avg',
-        badgeStyle: 'from-emerald-100 to-teal-100 text-emerald-800 border-emerald-300',
+        badgeStyle: 'from-emerald-100 to-teal-100 border-emerald-300 shadow-sm',
         baseSpreadPct: 0.44,
         fixedExtraPct: 0.25,
         networkFeeUsd: 1.35,
@@ -590,9 +591,10 @@
       {
         id: 'simpleswap',
         name: 'SimpleSwap',
-        initials: 'SS',
+        iconSvg: `<svg class="h-7 w-7 text-indigo-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+        accentBorder: 'border-l-indigo-500',
         factBadge: '2,800+ coins • 20 min fixed lock',
-        badgeStyle: 'from-indigo-100 to-blue-100 text-indigo-800 border-indigo-300',
+        badgeStyle: 'from-indigo-100 to-blue-100 border-indigo-300 shadow-sm',
         baseSpreadPct: 0.56,
         fixedExtraPct: 0.32,
         networkFeeUsd: 1.60,
@@ -602,9 +604,10 @@
       {
         id: 'stealthex',
         name: 'StealthEX',
-        initials: 'SX',
+        iconSvg: `<svg class="h-7 w-7 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+        accentBorder: 'border-l-amber-500',
         factBadge: '2,000+ coins • No max on floating',
-        badgeStyle: 'from-amber-100 to-orange-100 text-amber-800 border-amber-300',
+        badgeStyle: 'from-amber-100 to-orange-100 border-amber-300 shadow-sm',
         baseSpreadPct: 0.71,
         fixedExtraPct: 0.38,
         networkFeeUsd: 1.90,
@@ -738,6 +741,8 @@
       renderPresets();
       const { sendCoin, recvCoin, sendValueUsd, spotPayout, quotes } = computeQuotes();
       const best = quotes[0];
+      const runnerUp = quotes[1] || best;
+      const extraOverSecondUsd = Math.max(0, best.netOutputUsd - runnerUp.netOutputUsd);
       const unitRate = sendCoin.price / recvCoin.price;
 
       if (els.sendUsdValue) els.sendUsdValue.textContent = `≈ ${fmtUsd(sendValueUsd)}`;
@@ -762,49 +767,54 @@
             : 'text-orange-900 bg-orange-100 border-orange-300';
 
         return `
-          <div class="rounded-2xl border bg-white p-4 text-slate-900 shadow-lg transition sm:p-5 ${
+          <div class="rounded-2xl border border-l-[6px] p-4 text-slate-900 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:p-5 ${q.accentBorder} ${
             isBest
-              ? 'border-emerald-500 ring-2 ring-emerald-500/25 shadow-emerald-950/30'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-emerald-400 bg-gradient-to-r from-emerald-50/70 via-white to-white ring-2 ring-emerald-500/25 shadow-emerald-950/30'
+              : 'border-slate-200 bg-white hover:border-slate-300'
           }">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex items-start gap-3.5 sm:items-center">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-gradient-to-br text-base font-bold ${q.badgeStyle}">
-                  ${q.initials}
+              <!-- Top row (Mobile) / Left group (Desktop) -->
+              <div class="flex items-center gap-3.5">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border bg-gradient-to-br ${q.badgeStyle}">
+                  ${q.iconSvg}
                 </div>
-                <div>
+                <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-base font-bold text-slate-900 sm:text-lg">${q.name}</span>
+                    <span class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">${q.name}</span>
                     ${isBest
-                      ? `<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white">BEST RATE</span>`
-                      : `<span class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs text-slate-700">${diffUsd < -0.01 ? fmtUsd(diffUsd) : 'Runner-up'}</span>`
+                      ? `<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm">BEST RATE</span>`
+                      : `<span class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-700">${diffUsd < -0.01 ? fmtUsd(diffUsd) : 'Runner-up'}</span>`
                     }
                   </div>
                   <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:text-sm">
-                    <span class="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-medium text-slate-800">${q.factBadge}</span>
+                    <span class="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-800">${q.factBadge}</span>
                     <span class="hidden text-slate-400 sm:inline">•</span>
-                    <span>${q.modeText}</span>
+                    <span class="font-medium">${q.modeText}</span>
                   </div>
                 </div>
               </div>
 
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-1.5">
+              <!-- Bottom row (Mobile) / Right group (Desktop) -->
+              <div class="flex flex-col gap-3 border-t border-slate-200/80 pt-3 sm:flex-row sm:items-center sm:gap-5 sm:border-t-0 sm:pt-0">
+                <div class="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
                   <div class="text-left sm:text-right">
-                    <div class="font-mono text-lg font-bold text-slate-900 sm:text-xl">
-                      ${fmtCrypto(q.netOutput, recvCoin.decimals)} <span class="text-sm font-semibold text-slate-600">${recvCoin.id}</span>
+                    <div class="font-mono text-xl font-extrabold text-slate-900">
+                      ${fmtCrypto(q.netOutput, recvCoin.decimals)} <span class="text-sm font-bold text-slate-600">${recvCoin.id}</span>
                     </div>
-                    <div class="font-mono text-sm text-slate-600">≈ ${fmtUsd(q.netOutputUsd)}</div>
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-sm text-slate-600 sm:justify-end">
+                      <span>≈ ${fmtUsd(q.netOutputUsd)}</span>
+                      ${isBest && extraOverSecondUsd >= 0.01 ? `<span class="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">+${fmtUsd(extraOverSecondUsd)} more than #2</span>` : ''}
+                    </div>
                   </div>
-                  <span class="inline-flex items-center rounded-lg border px-2.5 py-0.5 font-mono text-xs font-semibold ${spreadBadgeClass}">
+                  <span class="inline-flex shrink-0 items-center rounded-lg border px-2.5 py-0.5 font-mono text-xs font-bold ${spreadBadgeClass}">
                     ${q.trueSpreadPct.toFixed(2)}% spread
                   </span>
                 </div>
 
-                <a href="${q.affiliateUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-bold transition active:scale-[0.98] sm:w-48 ${
+                <a href="${q.affiliateUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full shrink-0 items-center justify-center rounded-xl px-4 py-3.5 text-center text-sm font-bold transition active:scale-[0.98] sm:w-48 sm:py-3 ${
                   isBest
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-500'
-                    : 'border border-slate-300 bg-slate-900 text-white hover:bg-slate-800'
+                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500'
+                    : 'bg-slate-900 text-white shadow-sm hover:bg-slate-800'
                 }">
                   ${isBest ? 'Swap at Best Rate →' : 'Swap Now →'}
                 </a>
