@@ -4,6 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SpreadPortal — Plain-English Non-Custodial Cross-Chain Swap Comparator</title>
+  <meta name="description" content="Compare ChangeNOW, SimpleSwap, and StealthEX side by side in 1 second. See the real spread vs. spot price with 0% extra fees and zero wallet connect." />
+  <link rel="canonical" href="https://spreadportal.com/" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://spreadportal.com/" />
+  <meta property="og:site_name" content="SpreadPortal" />
+  <meta property="og:title" content="SpreadPortal — Check the True Crypto Swap Spread First" />
+  <meta property="og:description" content="Compare ChangeNOW, SimpleSwap, and StealthEX side by side against real spot price. Zero custody, no accounts, no wallet connect." />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SpreadPortal — Non-Custodial Swap Comparator" />
+  <meta name="twitter:description" content="Don't overpay on a single exchange. Check ChangeNOW, SimpleSwap, and StealthEX side by side in 1 second." />
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -40,6 +56,13 @@
         radial-gradient(ellipse 70% 45% at 85% 0%, rgba(99, 102, 241, 0.09), transparent);
       color: #f8fafc;
       min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -555,6 +578,16 @@
 
   <!-- Application Script -->
   <script>
+    // Optional copy deterrent (UX speed-bump only — keeps inputs working)
+    document.addEventListener('contextmenu', (e) => {
+      if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) e.preventDefault();
+    });
+    document.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(k)) e.preventDefault();
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k)) e.preventDefault();
+    });
+
     // 1. LIVE AFFILIATE LINKS
     const AFFILIATE_URLS = {
       changenow: 'https://changenow.app.link/referral?link_id=efd5e48c76ea03',
@@ -773,7 +806,6 @@
               : 'border-slate-200 bg-white hover:border-slate-300'
           }">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <!-- Top row (Mobile) / Left group (Desktop) -->
               <div class="flex items-center gap-3.5">
                 <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border bg-gradient-to-br ${q.badgeStyle}">
                   ${q.iconSvg}
@@ -794,7 +826,6 @@
                 </div>
               </div>
 
-              <!-- Bottom row (Mobile) / Right group (Desktop) -->
               <div class="flex flex-col gap-3 border-t border-slate-200/80 pt-3 sm:flex-row sm:items-center sm:gap-5 sm:border-t-0 sm:pt-0">
                 <div class="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
                   <div class="text-left sm:text-right">
